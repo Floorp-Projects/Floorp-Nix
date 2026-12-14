@@ -2,9 +2,10 @@
 import argparse
 import base64
 import json
+import os
 import re
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 REPO = "Floorp-Projects/Floorp"
 MANIFEST = Path(__file__).with_name("sources.json")
@@ -45,7 +46,12 @@ def fetch_release(version):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Expected a version such as 12.21.5")
     tag = f"v{version}"
-    with urlopen(f"https://api.github.com/repos/{REPO}/releases/tags/{tag}", timeout=60) as response:
+    url = f"https://api.github.com/repos/{REPO}/releases/tags/{tag}"
+    token = os.getenv("FLOORP_RELEASE_TOKEN")
+    request = Request(url)
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=60) as response:
         release = json.load(response)
     if release["tag_name"] != tag:
         raise ValueError(f"Expected release {tag}")

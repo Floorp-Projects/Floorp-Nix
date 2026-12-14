@@ -29,6 +29,7 @@ class TestUpdate(unittest.TestCase):
         self.path = Path(directory.name) / "sources.json"
         update(release("12.9.0"), self.path)
 
+    @patch.dict("os.environ", {"FLOORP_RELEASE_TOKEN": "test-token"})
     @patch("update.urlopen")
     def test_exact_release(self, request):
         with self.assertRaises(ValueError):
@@ -37,9 +38,11 @@ class TestUpdate(unittest.TestCase):
         response = request.return_value.__enter__.return_value
         response.read.return_value = json.dumps(release())
         self.assertEqual(fetch_release("12.10.0"), release())
-        request.assert_called_once_with(
-            f"https://api.github.com/repos/{REPO}/releases/tags/v12.10.0", timeout=60
-        )
+        request.assert_called_once()
+        sent = request.call_args.args[0]
+        self.assertEqual(sent.full_url, f"https://api.github.com/repos/{REPO}/releases/tags/v12.10.0")
+        self.assertEqual(sent.get_header("Authorization"), "Bearer test-token")
+        self.assertNotIn("Authorization", sent.headers)
         with self.assertRaises(ValueError):
             fetch_release("12.11.0")
 

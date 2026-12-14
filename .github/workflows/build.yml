@@ -27,6 +27,7 @@ jobs:
       - name: Fetch requested Stable release
         if: github.event_name == 'workflow_dispatch'
         env:
+          FLOORP_RELEASE_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: python3 update.py "$VERSION"
       - id: source
