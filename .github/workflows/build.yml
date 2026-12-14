@@ -1,0 +1,77 @@
+name: Floorp Stable
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Floorp Stable version (e.g. 12.21.5)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      manifest: ${{ steps.source.outputs.manifest }}
+      changed: ${{ steps.source.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest
+      - name: Fetch requested Stable release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 update.py "$VERSION"
+      - id: source
+        run: |
+          echo "manifest=$(base64 -w0 sources.json)" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet -- sources.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - env:
+          MANIFEST: ${{ needs.prepare.outputs.manifest }}
+        run: |
+          echo "$MANIFEST" | base64 -d > sources.json
+          nix flake check --no-update-lock-file --all-systems
+          nix build --no-update-lock-file -L
+          ./smoke.sh ./result
+
+  publish:
+    needs: [prepare, verify]
+    if: needs.prepare.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - env:
+          MANIFEST: ${{ needs.prepare.outputs.manifest }}
+        run: |
+          echo "$MANIFEST" | base64 -d > sources.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Floorp Stable to $(jq -r .version sources.json)" -- sources.json
+          git push origin HEAD:main

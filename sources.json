@@ -1,0 +1,13 @@
+{
+  "version": "12.21.5",
+  "sources": {
+    "x86_64-linux": {
+      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.5/floorp-linux-x86_64.tar.xz",
+      "hash": "sha256-sUENdhLkckAuVxjwSuTkrG6LZnUo1fAOVL0Ja1G1ldg="
+    },
+    "aarch64-linux": {
+      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.5/floorp-linux-aarch64.tar.xz",
+      "hash": "sha256-qovI5kNmlpSnoh4ABevAF0kxBqieSXTCClU3b1Ifb+Y="
+    }
+  }
+}
