@@ -58,9 +58,11 @@ Arm64 runners, and allow the publish job to push to main. Subscribe maintainers
 to failed Actions runs in GitHub notification settings.
 
 After both Stable archives have been published, Floorp dispatches
-`build.yml` on `main` with the exact version (e.g. `12.21.5`). Set
-`NIX_ACTIONS_TOKEN` in the Floorp repository to a token restricted to
-Floorp-Nix with Actions read and write access. The caller waits for the
+`build.yml` on `main` with the exact version (e.g. `12.21.5`).
+Floorp passes the same `UPDATE_SERVER_TOKEN` used for Updates and Portable
+as the reusable workflow input `NIX_ACTIONS_TOKEN`. The shared token needs
+Actions read and write access to Floorp-Projects/Floorp-Nix.
+The caller waits for the
 returned run ID in parallel with Portable. PPA does not depend on Nix.
 To retry manually, use the Actions tab or run
 
