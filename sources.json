@@ -1,13 +1,13 @@
 {
-  "version": "12.21.5",
+  "version": "12.21.6",
   "sources": {
     "x86_64-linux": {
-      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.5/floorp-linux-x86_64.tar.xz",
-      "hash": "sha256-sUENdhLkckAuVxjwSuTkrG6LZnUo1fAOVL0Ja1G1ldg="
+      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.6/floorp-linux-x86_64.tar.xz",
+      "hash": "sha256-gxaZ4qBLeh7vrBJ0D3tpZTa3izLjFNqiTFj+moHSEuM="
     },
     "aarch64-linux": {
-      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.5/floorp-linux-aarch64.tar.xz",
-      "hash": "sha256-qovI5kNmlpSnoh4ABevAF0kxBqieSXTCClU3b1Ifb+Y="
+      "url": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.6/floorp-linux-aarch64.tar.xz",
+      "hash": "sha256-y/VkLQshh3sp+4eDPaLPh+YNEeCpkr+SW6kWdCVqKu8="
     }
   }
 }
